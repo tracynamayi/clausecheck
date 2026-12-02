@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>ClauseCheck: know what you're signing</title><link rel="stylesheet" href="/src/landing.css" /></head>
+<body>
+<div id="welcome" class="landing">
+  <i class="blob b-yellow"></i><i class="blob b-pink"></i><i class="blob b-blue"></i>
+  <div class="l-inner">
+    <nav class="l-nav"></nav>
+
+    <section class="l-hero">
+      <div class="l-copy">
+        <h1 class="l-title">ClauseCheck</h1>
+        <p class="l-tag">Know what you're signing, without sharing who you are.</p>
+        <p class="l-sub">Paste or upload a medical contract. Your personal details are removed on your device, you check exactly what leaves, and only then does a cloud AI explain the clauses and suggest questions to ask before you sign.</p>
+        <div class="l-cta">
+          <input id="guestName" placeholder="What should we call you? (optional)" />
+          <button id="guestBtn" class="l-btn">Try the demo as guest →</button>
+        </div>
+        <p class="l-note">No sign-up. Demo only: use synthetic data, not real contracts.</p>
+      </div>
+      <div class="l-card" aria-hidden="true">
+        <p class="l-card-h">PAYMENT AGREEMENT</p>
+        <p class="l-party">Patient: <span class="l-redact">[YOU]</span></p>
+        <i class="l-line w1"></i><i class="l-line w2"></i><i class="l-line w3"></i>
+        <div class="flag red"><b></b>Non-refundable deposit</div>
+        <div class="flag amber"><b></b>Auto-renews, 90-day notice</div>
+        <div class="flag ok"><b></b>Standard patient duties</div>
+        <div class="l-q">Questions to ask before signing</div>
+      </div>
+    </section>
+
+    <section class="l-section">
+      <h2>How it works</h2>
+      <div class="l-steps">
+        <div class="l-step pink"><div class="l-num">1</div><h3>Redact on your device</h3><p>Emails, phone numbers, dates, ID and policy numbers are replaced in your browser. Gemini Nano helps find names and addresses when your browser supports it.</p></div>
+        <div class="l-step yellow"><div class="l-num">2</div><h3>You review what leaves</h3><p>You see the exact text the cloud will get and can edit it. Nothing is sent until you approve.</p></div>
+        <div class="l-step blue"><div class="l-num">3</div><h3>Cloud AI explains it</h3><p>Only the cleaned text is analysed. You get plain-language results, never a verdict on whether to sign.</p></div>
+      </div>
+    </section>
+
+    <section class="l-section">
+      <h2>What you get</h2>
+      <div class="l-grid">
+        <div class="l-feat"><div class="l-dots"><i></i><i></i><i></i></div><h3>Clause flags</h3><p>Clauses worth attention marked red, amber or green, each with a one-line reason.</p></div>
+        <div class="l-feat"><div class="l-ico">$</div><h3>Key terms</h3><p>Fees, deposits, duration, renewal, termination and liability limits in one short list.</p></div>
+        <div class="l-feat"><div class="l-ico">?</div><h3>Questions to ask</h3><p>Specific questions to raise before you sign, based on the text you reviewed.</p></div>
+        <div class="l-feat"><div class="l-ico">!</div><h3>Possibly missing</h3><p>Things a contract like this usually covers that this one does not mention.</p></div>
+      </div>
+    </section>
+
+    <section class="l-section">
+      <h2>Your privacy, in plain terms</h2>
+      <div class="l-two">
+        <div class="l-box stay"><h3>Stays on your device</h3><ul><li>The original contract and the file you upload</li><li>Your name, until you choose to put it back</li><li>Saved reviews and downloads</li></ul></div>
+        <div class="l-box go"><h3>Goes to the cloud</h3><ul><li>Only the cleaned text you approve</li><li>Placeholders such as [YOU] instead of personal details</li></ul></div>
+      </div>
+      <p class="l-caveat">Pattern rules can miss names and addresses, which is why you review the cleaned text before approving. On-device AI needs desktop Chrome with Gemini Nano. Without it, ClauseCheck uses rules-only redaction and warns you.</p>
+    </section>
+
+    <p class="l-foot">Demo only. Synthetic data only. ClauseCheck gives general information to help you ask better questions. It is not legal or medical advice and cannot tell you whether a contract is safe to sign. Ask a qualified lawyer about anything important.</p>
+  </div>
+</div>
+
+<div id="app" class="app" hidden>
+<aside>
+  <h2>ClauseCheck</h2>
+  <button class="nav on" data-view="dashboard">🏠 Dashboard</button>
+  <button class="nav" data-view="new">📄 New review</button>
+  <button class="nav" data-view="saved">📁 Saved reviews</button>
+  <button class="nav" data-view="settings">⚙️ Settings</button>
+  <button id="exitBtn" class="nav exit">🚪 Exit guest</button>
+</aside>
+<div class="content">
+  <div id="offline" class="banner" hidden>You're offline. On-device features still work; cloud review needs a connection.</div>
+  <header><div><h1 id="greeting"></h1><p id="subtitle"></p></div><button id="chip" class="chip" data-view="settings">Checking…</button></header>
+
+  <section id="view-dashboard" class="view">
+    <div class="cards">
+      <div class="card yellow">Saved on this device<b id="sSaved">0</b></div>
+      <div class="card pink">⚡ Processed on-device<b id="sLocal">0</b></div>
+      <div class="card blue">☁️ Sent to cloud<b id="sCloud">0</b></div>
+      <div class="card green">Identifiers sent to cloud<b id="sSent">0</b></div>
+    </div>
+    <div class="panel"><h3>Quick start</h3>
+      <button class="dark" data-view="new">Review a contract</button>
+      <p class="tiny">Your contract is cleaned on this device, you review it, and only the cleaned text goes to the cloud. Saved reviews and downloads never leave this browser. ClauseCheck explains clauses and suggests questions. It does not say whether a contract is safe to sign.</p></div>
+    <div class="panel"><h3>Recent reviews</h3><div id="recent"></div></div>
+  </section>
+
+  <section id="view-new" class="view" hidden>
+    <div class="panel">
+      <input id="pname" placeholder="Your name (stays on this device)" />
+      <label>Contract type</label>
+      <select id="ctype">
+        <option>Patient treatment or payment agreement</option>
+        <option>Hospital or clinic admission or consent form</option>
+        <option>Health insurance or medical aid policy</option>
+        <option>Doctor employment or locum contract</option>
+        <option>Other medical-related contract</option>
+      </select>
+      <div class="tabs"><button class="tab on" data-tab="free">Paste text</button><button class="tab" data-tab="upload">Upload file</button></div>
+      <div id="t-free"><textarea id="raw" rows="10" placeholder="Paste the contract text here…"></textarea><button id="sample" class="soft">Load sample contract</button></div>
+      <div id="t-upload" hidden><p class="tiny">Choose a .pdf, .docx, .txt or .md file. It is read inside your browser and never uploaded. Scanned PDFs or photos are not supported (no OCR); paste the text instead.</p><input id="file" type="file" accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" /></div>
+      <button id="redactBtn" class="dark">Redact on this device ⚡</button>
+      <p id="msg" class="tiny"></p>
+    </div>
+    <div class="panel" id="review" hidden>
+      <h3>Review: this is all the cloud will see</h3>
+      <textarea id="redacted" rows="9"></textarea>
+      <p id="check" class="tiny"></p>
+      <button id="cloudBtn" class="dark" disabled>Approve and review contract ☁️</button>
+    </div>
+    <div class="panel" id="draftPanel" hidden>
+      <h3>Contract review <span class="badge">☁️ Analysed in the cloud from de-identified text</span></h3>
+      <pre id="draft"></pre>
+      <p class="tiny">General information only. Not legal or medical advice. For anything important, ask a qualified lawyer.</p>
+      <label><input type="checkbox" id="restore" /> Put my name back (done on this device)</label>
+      <button id="saveBtn" class="soft">Save on this device</button>
+      <button id="dlBtn" class="soft">Download .txt</button>
+    </div>
+  </section>
+
+  <section id="view-saved" class="view" hidden><div id="savedList"></div></section>
+
+  <section id="view-settings" class="view" hidden>
+    <div class="panel"><h3>Profile</h3><input id="dname" placeholder="Display name" /><button id="saveName" class="soft">Save</button></div>
+    <div class="panel"><h3>On-device AI</h3><p id="status"></p><button id="enableBtn" class="dark">Enable on-device AI</button>
+      <p class="tiny">The first time, Chrome downloads the model (several GB). Come back here to see when it's ready.</p></div>
+    <div class="panel"><h3>Privacy</h3>
+      <label><input type="checkbox" id="restoreDefault" /> Put my name back in downloads by default</label>
+      <button id="delNotes" class="soft">Delete all saved reviews</button></div>
+    <div class="panel"><h3>Routing log</h3><button id="clearLog" class="soft">Clear log</button><ul id="logList"></ul></div>
+  </section>
+</div></div>
+<script type="module" src="/src/main.js"></script>
+</body></html>
