@@ -18,10 +18,7 @@ if (!firebaseConfig.apiKey || !env.VITE_RECAPTCHA_SITE_KEY) {
 
 const app = initializeApp(firebaseConfig);
 
-// Debug token is for local development only and is never put in the code.
-// Option A: set VITE_APPCHECK_DEBUG_TOKEN in .env.local
-// Option B: leave it unset, run `npm run dev`, copy the token the browser console prints,
-//           and register it in Firebase console > App Check > Manage debug tokens.
+
 if (import.meta.env.DEV) {
   self.FIREBASE_APPCHECK_DEBUG_TOKEN = import.meta.env.VITE_APPCHECK_DEBUG_TOKEN || true;
 }
