@@ -92,6 +92,7 @@ src/
   landing.css         Landing page styles
 public/samples/       Synthetic sample contracts for testing
 LICENSE               MIT
+.env.example          Template for your local Firebase settings (copy to .env.local)
 ```
 
 ## Try it
@@ -108,7 +109,7 @@ If Gemini Nano isn't available, the app still works with rules-only redaction. N
 
 ## Run it locally
 
-You need a current version of Node.js (20.19 or newer) and your own Firebase project, because the live app's keys and debug tokens are not in this repository.
+You need a current version of Node.js (20.19 or newer) and your own Firebase project. The live app's keys and debug tokens are not in this repository, so you supply your own in a local settings file.
 
 ```bash
 git clone https://github.com/tracynamayi/clausecheck.git
@@ -116,26 +117,69 @@ cd clausecheck
 npm install
 ```
 
-1. In the [Firebase console](https://console.firebase.google.com/), create a project and a **web app**.
-2. Enable **Firebase AI Logic** and choose the Gemini Developer API.
-3. Replace the `firebaseConfig` values in `src/firebase.js` with your own, and set your own reCAPTCHA Enterprise site key in the `ReCaptchaEnterpriseProvider` line.
-4. Set up **App Check** for your web app with reCAPTCHA Enterprise, and add your hosting domains and `localhost` to the key's allowed domains.
-5. For local development, either put a registered debug token in `.env.local`:
-   ```
-   VITE_APPCHECK_DEBUG_TOKEN=your-token-here
-   ```
-   or leave it unset, run the app, copy the debug token the browser console prints, and register it under App Check → Manage debug tokens.
-6. Start the dev server:
-   ```bash
-   npm run dev
-   ```
+### 1. Set up Firebase
 
-Build and deploy:
+1. In the [Firebase console](https://console.firebase.google.com/), create a project and register a **web app**. Firebase shows you a config object (API key, project ID, app ID and so on). Keep that page open.
+2. Enable **Firebase AI Logic** and choose the Gemini Developer API.
+3. Set up **App Check** for your web app with **reCAPTCHA Enterprise**:
+   - In Google Cloud, create a reCAPTCHA Enterprise **website** key and note the site key.
+   - Add `localhost` and your hosting domains to the key's allowed domains.
+   - In Firebase, go to App Check → Apps, register your web app with reCAPTCHA Enterprise and paste the site key.
+
+### 2. Add your settings
+
+Copy the template and fill in your own values:
+
+```bash
+cp .env.example .env.local        # on Windows PowerShell: Copy-Item .env.example .env.local
+```
+
+Then edit `.env.local`:
+
+```
+VITE_FIREBASE_API_KEY=
+VITE_FIREBASE_AUTH_DOMAIN=
+VITE_FIREBASE_PROJECT_ID=
+VITE_FIREBASE_STORAGE_BUCKET=
+VITE_FIREBASE_MESSAGING_SENDER_ID=
+VITE_FIREBASE_APP_ID=
+VITE_RECAPTCHA_SITE_KEY=
+VITE_APPCHECK_DEBUG_TOKEN=
+```
+
+| Variable | Where to find it |
+|---|---|
+| `VITE_FIREBASE_*` | The config object for your web app in Firebase console → Project settings → General |
+| `VITE_RECAPTCHA_SITE_KEY` | Your reCAPTCHA Enterprise site key from Google Cloud |
+| `VITE_APPCHECK_DEBUG_TOKEN` | Optional, for local development only (see below) |
+
+`.env.local` is git-ignored, so it stays on your machine. Never commit it. Vite reads it when the dev server starts, so restart `npm run dev` after any change.
+
+### 3. App Check debug token (local development only)
+
+On `localhost`, App Check uses a debug token instead of reCAPTCHA. Either:
+
+- put a registered token in `VITE_APPCHECK_DEBUG_TOKEN`, or
+- leave it empty, run the app, copy the token the browser console prints, and register it under Firebase console → App Check → Manage debug tokens.
+
+Debug tokens are only used by `npm run dev` and are never included in a production build.
+
+### 4. Run
+
+```bash
+npm run dev
+```
+
+If the page shows "Missing Firebase settings", `.env.local` is missing or a value is empty.
+
+### Build and deploy
 
 ```bash
 npm run build
 npx firebase-tools deploy --only hosting
 ```
+
+The build reads `.env.local` on your machine and bakes the public Firebase web config into the site. These values are visible to anyone who opens the deployed site, so restrict your API key and reCAPTCHA key to your own domains, and rely on App Check to protect the cloud calls.
 
 ## Privacy and security notes
 
