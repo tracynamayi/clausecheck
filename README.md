@@ -8,7 +8,7 @@ Built for the **#BuildHybridAI 2026** hackathon.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-- **Live demo:** [\[YOUR LIVE URL\]](https://clinicalnote-3843a.web.app/)
+- **Live demo:** [\[MY LIVE URL\]](https://clinicalnote-3843a.web.app/)
 - **Demo video:** 
 - **Devpost:** 
 
