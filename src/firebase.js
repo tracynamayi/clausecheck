@@ -2,14 +2,19 @@ import { initializeApp } from "firebase/app";
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "firebase/app-check";
 import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode } from "firebase/ai";
 
+// Values come from .env.local (git-ignored). See .env.example for the names.
+const env = import.meta.env;
 const firebaseConfig = {
-    apiKey: "AIzaSyCw4bu8ncgwNYaYAZPzwpRlw28Qz2Mw05Q",
-    authDomain: "clinicalnote-3843a.firebaseapp.com",
-    projectId: "clinicalnote-3843a",
-    storageBucket: "clinicalnote-3843a.firebasestorage.app",
-    messagingSenderId: "704964352476",
-    appId: "1:704964352476:web:87536ece5fd81eaf5d5719"
+  apiKey: env.VITE_FIREBASE_API_KEY,
+  authDomain: env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: env.VITE_FIREBASE_APP_ID,
 };
+if (!firebaseConfig.apiKey || !env.VITE_RECAPTCHA_SITE_KEY) {
+  throw new Error("Missing Firebase settings. Copy .env.example to .env.local and fill in your values.");
+}
 
 const app = initializeApp(firebaseConfig);
 
@@ -21,7 +26,7 @@ if (import.meta.env.DEV) {
   self.FIREBASE_APPCHECK_DEBUG_TOKEN = import.meta.env.VITE_APPCHECK_DEBUG_TOKEN || true;
 }
 initializeAppCheck(app, {
-  provider: new ReCaptchaEnterpriseProvider("6LcM9TYuAAAAAGQshBFJwJmh0GBwfxqPryIwBlEq"),
+  provider: new ReCaptchaEnterpriseProvider(env.VITE_RECAPTCHA_SITE_KEY),
   isTokenAutoRefreshEnabled: true,
 });
 
